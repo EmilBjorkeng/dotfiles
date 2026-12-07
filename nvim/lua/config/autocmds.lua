@@ -78,3 +78,26 @@ vim.api.nvim_create_autocmd('CmdlineLeave', {
         end
     end,
 })
+
+-- Remove trailing blank lines at EOF
+vim.api.nvim_create_autocmd("BufWritePre", {
+    group = vim.api.nvim_create_augroup("TrimTrailingBlankLines", { clear = true }),
+    pattern = "*",
+    callback = function(args)
+        local buf = args.buf
+        if vim.bo[buf].binary then
+            return
+        end
+
+        local n = vim.api.nvim_buf_line_count(buf)
+        local last = n
+        -- Walk upwards past empty or whitespace-only lines
+        while last > 0 and vim.api.nvim_buf_get_lines(buf, last - 1, last, true)[1]:match("^%s*$") do
+            last = last - 1
+        end
+
+        if last < n then
+            vim.api.nvim_buf_set_lines(buf, last, n, true, {})
+        end
+    end,
+})
