@@ -155,10 +155,25 @@ install_yay() {
 
 install_arch_packages() {
     local packages=(
-        zsh neovim eza clang
-        hyprland waybar swaync wofi alacritty superfile
+        # Shell and editor
+        zsh zsh-completions eza ripgrep nasm gdb
+        neovim tree-sitter-cli nodejs npm unzip
+
+        # Desktop
+        hyprland hypridle hyprlock hyprpaper hyprpicker
+        waybar swaync wofi alacritty superfile firefox-developer-edition
         xdg-desktop-portal-hyprland xdg-desktop-portal-gtk
         xdg-desktop-portal-termfilechooser
+
+        # Clipboard, screenshots and notifications
+        cliphist wl-clipboard grim slurp libnotify
+
+        # Audio, network, Bluetooth and brightness
+        pipewire pipewire-alsa pipewire-pulse wireplumber pavucontrol
+        networkmanager bluez bluez-utils blueman brightnessctl
+
+        # Fonts and backup
+        ttf-firacode-nerd otf-firamono-nerd noto-fonts-emoji jotta-cli
     )
 
     echo -e "\n==> Installing packages..."
@@ -300,6 +315,7 @@ setup_distro() {
             fi
 
             install_arch_packages || log_warning "Package installation failed, continuing..."
+            mkdir -p "$HOME/Pictures/Screenshots"
 
             local configs=(
                 "hypr/:$HOME/.config/hypr"

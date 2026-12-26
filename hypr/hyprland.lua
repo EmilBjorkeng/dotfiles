@@ -1,16 +1,10 @@
 local terminal = "alacritty"
 local mainMod = "SUPER"
 
--- Wofi
-local wofiConf = "~/.config/wofi/config"
-local wofiStyle = "~/.config/wofi/style.css"
-local wofiColors = "~/.config/wofi/colors"
-local wofiSettings = "--conf " .. wofiConf .. " --style " .. wofiStyle .. " --color " .. wofiColors
-local menu = "wofi --show drun --prompt 'Search...' " .. wofiSettings
+local menu = "wofi --show drun --prompt 'Search...'"
 
 -- Some default env vars.
 hl.env("XCURSOR_SIZE", "18")
-hl.env("MOZ_ENABLE_WAYLAND", "1")
 
 -- Monitor settings
 hl.monitor({ output = "eDP-1", mode = "preferred", position = "auto", scale = 1 })
@@ -135,8 +129,8 @@ hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }))
 hl.bind(mainMod .. " + up", hl.dsp.focus({ direction = "up" }))
 hl.bind(mainMod .. " + down", hl.dsp.focus({ direction = "down" }))
 
-hl.bind(mainMod .. " + l", hl.dsp.focus({ direction = "left" }))
-hl.bind(mainMod .. " + h", hl.dsp.focus({ direction = "right" }))
+hl.bind(mainMod .. " + h", hl.dsp.focus({ direction = "left" }))
+hl.bind(mainMod .. " + l", hl.dsp.focus({ direction = "right" }))
 hl.bind(mainMod .. " + k", hl.dsp.focus({ direction = "up" }))
 hl.bind(mainMod .. " + j", hl.dsp.focus({ direction = "down" }))
 
@@ -146,8 +140,8 @@ hl.bind(mainMod .. " + SHIFT + right", hl.dsp.window.move({ direction = "right" 
 hl.bind(mainMod .. " + SHIFT + up", hl.dsp.window.move({ direction = "up" }))
 hl.bind(mainMod .. " + SHIFT + down", hl.dsp.window.move({ direction = "down" }))
 
-hl.bind(mainMod .. " + SHIFT + l", hl.dsp.window.move({ direction = "left" }))
-hl.bind(mainMod .. " + SHIFT + h", hl.dsp.window.move({ direction = "right" }))
+hl.bind(mainMod .. " + SHIFT + h", hl.dsp.window.move({ direction = "left" }))
+hl.bind(mainMod .. " + SHIFT + l", hl.dsp.window.move({ direction = "right" }))
 hl.bind(mainMod .. " + SHIFT + k", hl.dsp.window.move({ direction = "up" }))
 hl.bind(mainMod .. " + SHIFT + j", hl.dsp.window.move({ direction = "down" }))
 
@@ -244,24 +238,28 @@ hl.define_submap("wincont", function()
     hl.bind("k", hl.dsp.window.resize({ x = 0, y = -10, relative = true }))
     hl.bind("j", hl.dsp.window.resize({ x = 0, y = 10, relative = true }))
 
-    hl.bind("1", hl.dsp.exec_cmd("hyprctl dispatch setfloating; hyprctl dispatch resizeactive exact 800 600; hyprctl dispatch centerwindow"))
-    hl.bind("2", hl.dsp.exec_cmd("hyprctl dispatch setfloating; hyprctl dispatch resizeactive exact 1280 720; hyprctl dispatch centerwindow"))
-    hl.bind("3", hl.dsp.exec_cmd("hyprctl dispatch setfloating; hyprctl dispatch resizeactive exact 1440 900; hyprctl dispatch centerwindow"))
+    for key, size in pairs({ ["1"] = { 800, 600 }, ["2"] = { 1280, 720 }, ["3"] = { 1440, 900 } }) do
+        hl.bind(key, function()
+            hl.dispatch(hl.dsp.window.float({ action = "enable" }))
+            hl.dispatch(hl.dsp.window.resize({ x = size[1], y = size[2] }))
+            hl.dispatch(hl.dsp.window.center({}))
+        end)
+    end
 
     hl.bind("escape", hl.dsp.submap("reset"))
 end)
 -- ----------------------------------
 
 -- Lid switch
-hl.bind("switch:on:Lid Switch", hl.dsp.exec_cmd("hyprctl dispatch dpms off"), { locked = true })
-hl.bind("switch:off:Lid Switch", hl.dsp.exec_cmd("hyprctl dispatch dpms on"), { locked = true })
+hl.bind("switch:on:Lid Switch", hl.dsp.dpms({ action = "disable" }), { locked = true })
+hl.bind("switch:off:Lid Switch", hl.dsp.dpms({ action = "enable" }), { locked = true })
 
 -- Clipboard history
-hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("cliphist list | wofi --dmenu " .. wofiSettings .. " | cliphist decode | wl-copy"))
+hl.bind(mainMod .. " + V", hl.dsp.exec_cmd([[sel=$(cliphist list | wofi --dmenu) && [ -n "$sel" ] && printf '%s' "$sel" | cliphist decode | wl-copy]]))
 
 hl.on("hyprland.start", function()
-    hl.exec_cmd("wl-paste --type text --watch cliphist store -max-items 200 -max-dedupe-search 10")
-    hl.exec_cmd("wl-paste --type image --watch cliphist store -max-items 20")
+    hl.exec_cmd("wl-paste --type text --watch cliphist -max-items 200 -max-dedupe-search 10 store")
+    hl.exec_cmd("wl-paste --type image --watch cliphist -max-items 200 store")
 
     -- Background
     hl.exec_cmd("hyprpaper")
