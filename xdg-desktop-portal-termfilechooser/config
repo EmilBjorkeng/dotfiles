@@ -1,0 +1,4 @@
+[filechooser]
+cmd=superfile-wrapper.sh
+default_dir=$HOME
+env=TERMCMD='alacritty --title filechooser -e'

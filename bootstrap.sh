@@ -37,10 +37,10 @@ validate_location() {
 
 # Pull updates from git
 update_repository() {
-    if command -v git &> /dev/null && git rev-parse --git-dir > /dev/null 2>&1; then
+    if command -v git &> /dev/null && git -C "$SCRIPT_DIR" rev-parse --git-dir > /dev/null 2>&1; then
         if [ $# -eq 0 ] || [ "$1" != "--no-git" ]; then
             echo -e "==> Pulling latest changes from Git repository..."
-            if git pull origin main; then
+            if git -C "$SCRIPT_DIR" pull --ff-only origin main; then
                 echo -e "Repository updated"
             else
                 log_warning "Git pull failed, continuing..."
@@ -128,7 +128,7 @@ install_yay() {
 
     # Check for required tools
     local missing_deps=()
-    if ! command -v makepkg &> /dev/null; then
+    if ! pacman -Qq base-devel &> /dev/null; then
         missing_deps+=("base-devel")
     fi
     if ! command -v git &> /dev/null; then
@@ -162,6 +162,18 @@ install_yay() {
 
     rm -rf "$tmp_dir"
     return $status
+}
+
+install_arch_packages() {
+    local packages=(
+        zsh neovim eza clang
+        hyprland waybar swaync wofi alacritty superfile
+        xdg-desktop-portal-hyprland xdg-desktop-portal-gtk
+        xdg-desktop-portal-termfilechooser
+    )
+
+    echo -e "\n==> Installing packages..."
+    yay -S --needed "${packages[@]}"
 }
 
 # Install oh-my-zsh
@@ -308,12 +320,16 @@ setup_distro() {
                 echo -e "${COLOR}yay${NC} already installed"
             fi
 
+            install_arch_packages || log_warning "Package installation failed, continuing..."
+
             local configs=(
                 "hypr/:$HOME/.config/hypr"
                 "waybar/:$HOME/.config/waybar"
                 "swaync/:$HOME/.config/swaync"
                 "alacritty/:$HOME/.config/alacritty"
                 "wofi/:$HOME/.config/wofi"
+                "xdg-desktop-portal/:$HOME/.config/xdg-desktop-portal"
+                "xdg-desktop-portal-termfilechooser/:$HOME/.config/xdg-desktop-portal-termfilechooser"
             )
 
             echo -e "\n==> Creating Arch symlinks..."
@@ -346,6 +362,7 @@ main() {
         echo -e "Installation complete! ${COLOR}All${NC} $linked/$available symlinks created successfully."
     else
         log_warning "Installation complete with issues: $linked/$available symlinks succeeded."
+        exit 1
     fi
 }
 
