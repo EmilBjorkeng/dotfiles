@@ -41,3 +41,9 @@ map('n', '<C-Right>', '<cmd>vertical resize +2<cr>', { desc = 'Wider window' })
 
 -- Searching
 map('n', '<Esc>', '<cmd>nohlsearch<cr><Esc>', { desc = 'Clear search highlight' })
+
+-- Commenting
+for _, key in ipairs({ '<C-7>', '<C-_>' }) do
+    vim.keymap.set('n', key, 'gcc', { remap = true, desc = 'Toggle comment' })
+    vim.keymap.set('x', key, 'gc', { remap = true, desc = 'Toggle comment' })
+end

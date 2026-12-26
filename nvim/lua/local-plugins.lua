@@ -2,14 +2,6 @@ local dev_path = vim.fn.stdpath('config') .. '/dev/'
 
 return {
     {
-        dir = dev_path .. 'line-comment',
-        name = 'line-comment',
-        event = 'BufReadPost',
-        config = function()
-            require('line-comment').setup()
-        end,
-    },
-    {
         dir = dev_path .. 'hexcolor',
         name = 'hexcolor',
         event = { 'BufReadPost', 'BufNewFile' },
@@ -71,14 +63,6 @@ return {
             require('greeter').setup()
         end,
     },
-    --[[{
-        dir = dev_path .. 'end-hl-lua',
-        name = 'end-hl-lua',
-        ft = 'lua',
-        config = function()
-            require('end-hl-lua').setup()
-        end,
-    },]]
     {
         dir = dev_path .. 'keylist',
         name = 'keylist',
