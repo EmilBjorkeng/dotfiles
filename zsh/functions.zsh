@@ -21,3 +21,12 @@ dasm() {
     rm -rf "$tmp"
     return $ret
 }
+
+spf() {
+    local last_dir="$HOME/.local/state/superfile/lastdir"
+    command spf "$@"
+    if [ -f "$last_dir" ]; then
+        . "$last_dir"
+        rm -f -- "$last_dir"
+    fi
+}

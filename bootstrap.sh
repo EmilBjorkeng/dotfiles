@@ -328,6 +328,7 @@ setup_distro() {
                 "swaync/:$HOME/.config/swaync"
                 "alacritty/:$HOME/.config/alacritty"
                 "wofi/:$HOME/.config/wofi"
+                "superfile/config.toml:$HOME/.config/superfile/config.toml"
                 "xdg-desktop-portal/:$HOME/.config/xdg-desktop-portal"
                 "xdg-desktop-portal-termfilechooser/:$HOME/.config/xdg-desktop-portal-termfilechooser"
             )
