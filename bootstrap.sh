@@ -111,17 +111,6 @@ link() {
     fi
 }
 
-# Remove symlinks left over from the old flat zsh layout
-cleanup_old_links() {
-    local old
-    for old in .zsh_aliases .zsh_functions .zsh_compleations; do
-        if [ -L "$HOME/$old" ] && [ "$(readlink "$HOME/$old")" = "$SCRIPT_DIR/$old" ]; then
-            rm "$HOME/$old"
-            echo -e "Removed old link ${COLOR}${old}${NC}"
-        fi
-    done
-}
-
 # Install yay AUR helper for Arch Linux
 install_yay() {
     echo -e "\n==> Installing yay AUR helper..."
@@ -180,14 +169,6 @@ install_arch_packages() {
 install_oh_my_zsh() {
     if [ -d "$OMZ_DIR" ]; then
         echo -e "${COLOR}oh-my-zsh${NC} already installed"
-        return 0
-    fi
-
-    # Move an install from the old default location
-    if [ -d "$HOME/.oh-my-zsh" ]; then
-        log_warning "Found oh-my-zsh in ~/.oh-my-zsh, moving it to $OMZ_DIR"
-        mkdir -p "$(dirname "$OMZ_DIR")"
-        mv "$HOME/.oh-my-zsh" "$OMZ_DIR"
         return 0
     fi
 
@@ -293,8 +274,6 @@ link_configs() {
             fi
         fi
     done
-
-    cleanup_old_links
 
     # oh-my-zsh and plugins are only needed when the zsh config is in place
     if $zshrc_linked; then
