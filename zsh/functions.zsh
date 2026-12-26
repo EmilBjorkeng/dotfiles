@@ -24,6 +24,7 @@ dasm() {
 
 spf() {
     local last_dir="$HOME/.local/state/superfile/lastdir"
+    rm -f -- "$last_dir"
     command spf "$@"
     if [ -f "$last_dir" ]; then
         . "$last_dir"
