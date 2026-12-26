@@ -71,14 +71,14 @@ return {
             require('greeter').setup()
         end,
     },
-    {
+    --[[{
         dir = dev_path .. 'end-hl-lua',
         name = 'end-hl-lua',
         ft = 'lua',
         config = function()
             require('end-hl-lua').setup()
         end,
-    },
+    },]]
     {
         dir = dev_path .. 'keylist',
         name = 'keylist',
