@@ -1,10 +1,10 @@
 local group = vim.api.nvim_create_augroup('UserAutocmds', { clear = true })
 
--- Briefly highlight yanked text (requires Neovim 0.11+)
+-- Briefly highlight yanked text (requires Neovim 0.13+)
 vim.api.nvim_create_autocmd('TextYankPost', {
     group = group,
     callback = function()
-        vim.hl.on_yank({ higroup = 'Visual', timeout = 150 })
+        vim.hl.hl_op({ higroup = 'Visual', timeout = 150 })
     end,
 })
 

@@ -1,6 +1,6 @@
-local set = vim.opt
+local set = vim.o
 
--- Leader keys (must be set before keymaps and lazy.nvim load)
+-- Leader keys
 vim.g.mapleader = ' '
 vim.g.maplocalleader = '\\'
 
@@ -10,6 +10,7 @@ set.statusline = '%m%r %f %y %=Ln %l, Col %v   %P '
 -- Text
 set.tabstop = 4
 set.shiftwidth = 4
+set.softtabstop = -1
 set.expandtab = true
 set.wrap = false
 
@@ -34,7 +35,7 @@ set.undofile = true
 set.confirm = true
 
 -- Spelling
-set.spelllang = { 'en_gb' }
+set.spelllang = "en_gb"
 
 -- Colours
 set.termguicolors = true
