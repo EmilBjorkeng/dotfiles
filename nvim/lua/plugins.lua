@@ -1,6 +1,11 @@
 return {
     {
-        'williamboman/mason.nvim',
+        'neovim/nvim-lspconfig',
+        lazy = false,
+        dependencies = {
+            'mason-org/mason.nvim',
+            'hrsh7th/cmp-nvim-lsp',
+        },
         config = function()
             require('config.mason')
             require('config.lsp').setup()

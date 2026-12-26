@@ -39,3 +39,6 @@ set.spelllang = "en_gb"
 
 -- Colours
 set.termguicolors = true
+
+-- Updatetime
+vim.o.updatetime = 300
