@@ -1,12 +1,12 @@
 local map = vim.keymap.set
 
--- Clipboard
-map('v', '<C-c>', '"+y', { silent = true, desc = 'Copy to clipboard' })
-map('v', '<C-x>', '"+d', { silent = true, desc = 'Cut to clipboard' })
+-- Clipboard ('x' instead of 'v', so snippet fields in select mode are unaffected)
+map('x', '<C-c>', '"+y', { silent = true, desc = 'Copy to clipboard' })
+map('x', '<C-x>', '"+d', { silent = true, desc = 'Cut to clipboard' })
 
 -- Indenting
-map('v', '<TAB>', '>gv', { silent = true, desc = 'Indent selection' })
-map('v', '<S-TAB>', '<gv', { silent = true, desc = 'Outdent selection' })
+map('x', '<TAB>', '>gv', { silent = true, desc = 'Indent selection' })
+map('x', '<S-TAB>', '<gv', { silent = true, desc = 'Outdent selection' })
 
 -- Navigation (Scout)
 map('n', '<leader>ff', '<cmd>Scout Files<cr>', { desc = 'Find file' })
@@ -44,6 +44,6 @@ map('n', '<Esc>', '<cmd>nohlsearch<cr><Esc>', { desc = 'Clear search highlight' 
 
 -- Commenting
 for _, key in ipairs({ '<C-7>', '<C-_>' }) do
-    vim.keymap.set('n', key, 'gcc', { remap = true, desc = 'Toggle comment' })
-    vim.keymap.set('x', key, 'gc', { remap = true, desc = 'Toggle comment' })
+    map('n', key, 'gcc', { remap = true, desc = 'Toggle comment' })
+    map('x', key, 'gc', { remap = true, desc = 'Toggle comment' })
 end
