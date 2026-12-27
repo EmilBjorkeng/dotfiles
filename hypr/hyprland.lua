@@ -11,7 +11,7 @@ hl.monitor({ output = "eDP-1", mode = "preferred", position = "auto", scale = 1 
 hl.monitor({ output = "DP-2", mode = "preferred", position = "auto", scale = 1 })
 
 -- Floating windows
-hl.window_rule({ match = { class = "^.*pavucontrol$" }, float = true, size = "1000 700", center = true })
+hl.window_rule({ match = { class = "^wiremix$" }, float = true, size = "1000 700", center = true })
 hl.window_rule({ match = { class = "firefox.*$", title = "Library" }, float = true, size = "1000 700", center = true })
 hl.window_rule({ match = { title = "^filechooser$" }, float = true, size = "1000 700", center = true })
 hl.window_rule({ match = { class = "floating" }, float = true, center = true })
