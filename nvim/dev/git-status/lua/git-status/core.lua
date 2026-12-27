@@ -3,146 +3,131 @@ local diff = require('git-status.diff')
 local M = {}
 
 local git_signs_group = vim.api.nvim_create_augroup('GitSignsDynamic', { clear = true })
-local enabled = true
+local enabled = false
 
 local git_signs = {
     added = '+',
     modified = '~',
     deleted = '-',
-    untracked = '?',
 
     deleted_added = '+-',
     deleted_modified = '~-',
-    deleted_untracked = '?-',
 }
-local lsp_signs = {
-    ERROR = 'E',
-    WARN = 'W',
-    INFO = 'I',
-    HINT = 'H',
-}
+
 local sign_priority = 15
 
 local severity_map = {
-  [1] = 'ERROR',
-  [2] = 'WARN',
-  [3] = 'INFO',
-  [4] = 'HINT',
+    [1] = 'ERROR',
+    [2] = 'WARN',
+    [3] = 'INFO',
+    [4] = 'HINT',
 }
 
-local function get_combined_sign(line_num, status)
+local function get_combined_sign(bufnr, line_num, status)
     local sign_name = 'GitLine' .. status:gsub('^%l', string.upper)
 
-    local diagnostics = vim.diagnostic.get(0, { lnum = line_num - 1 })
-    if diagnostics[1] then
-        local severity = severity_map[diagnostics[1].severity]
-        return sign_name .. '_' .. severity
+    -- Lowest number is the most severe
+    local worst
+    for _, d in ipairs(vim.diagnostic.get(bufnr, { lnum = line_num - 1 })) do
+        if not worst or d.severity < worst then worst = d.severity end
     end
 
-    return sign_name
+    return worst and (sign_name .. '_' .. severity_map[worst]) or sign_name
 end
 
-
-function M.clear_git_signs()
-    local bufnr = vim.api.nvim_get_current_buf()
+function M.clear_git_signs(bufnr)
+    bufnr = bufnr or vim.api.nvim_get_current_buf()
     vim.fn.sign_unplace('git_lines', { buffer = bufnr })
 end
 
-function M.update_git_signs()
-    local bufnr = vim.api.nvim_get_current_buf()
-    local line_status = diff.get_git_diff()
+function M.update_git_signs(bufnr)
+    bufnr = bufnr or vim.api.nvim_get_current_buf()
+    if not vim.api.nvim_buf_is_loaded(bufnr) then return end
 
-    vim.fn.sign_unplace('git_lines', { buffer = bufnr })
-
-    for line_num, status in pairs(line_status) do
-        local sign_name = get_combined_sign(line_num, status)
-        if type(sign_name) == 'string' and #sign_name > 0 then
-            local line_count = vim.api.nvim_buf_line_count(bufnr)
-            if line_num > 0 and line_num <= line_count then
-                vim.fn.sign_place(0, 'git_lines', sign_name, bufnr, { lnum = line_num, priority = 10 })
-            end
-        end
+    M.clear_git_signs(bufnr)
+    for line_num, status in pairs(diff.get_git_diff(bufnr)) do
+        local sign_name = get_combined_sign(bufnr, line_num, status)
+        vim.fn.sign_place(0, 'git_lines', sign_name, bufnr, { lnum = line_num, priority = sign_priority })
     end
+end
+
+-- Also asks git for its version again
+function M.refresh_git_signs(bufnr)
+    bufnr = bufnr or vim.api.nvim_get_current_buf()
+    diff.refresh_base(bufnr)
+    M.update_git_signs(bufnr)
 end
 
 function M.define_combined_signs()
-    -- Pure git signs
     for git_status, symbol in pairs(git_signs) do
-        local highlight = 'DiffChange'
-        if git_status == 'added' then highlight = 'DiffAdd'
-        elseif git_status == 'deleted' then highlight = 'DiffDelete'
-        elseif git_status == 'untracked' then highlight = 'Comment'
-
-        elseif git_status == 'deleted_added' then highlight = 'DiffDelete'
-        elseif git_status == 'deleted_modified' then highlight = 'DiffDelete'
-        elseif git_status == 'deleted_untracked' then highlight = 'DiffDelete'
-        end
-
         local sign_name = 'GitLine' .. git_status:gsub('^%l', string.upper)
-        vim.fn.sign_define(sign_name, {
-            text = symbol,
-            texthl = highlight,
-            priority = sign_priority
-        })
-    end
 
-    -- Combined git + LSP
-    for git_status, git_symbol in pairs(git_signs) do
-        for lsp_status, lsp_symbol in pairs(lsp_signs) do
-            local highlight = 'DiagnosticSign' .. lsp_status:gsub('^%l', string.upper)
-            local sign_name = 'GitLine' .. git_status:gsub('^%l', string.upper)
-            vim.fn.sign_define(sign_name .. '_' .. lsp_status, {
-                -- text = lsp_symbol .. git_symbol,
-                text = git_symbol,
-                texthl = highlight,
-                priority = sign_priority
+        -- Pure git signs
+        local highlight = 'DiffChange'
+        if git_status == 'added' then
+            highlight = 'DiffAdd'
+        elseif git_status:find('^deleted') then
+            highlight = 'DiffDelete'
+        end
+        vim.fn.sign_define(sign_name, { text = symbol, texthl = highlight })
+
+        -- Combined git + LSP: same symbol, coloured by severity
+        for _, severity in ipairs(severity_map) do
+            vim.fn.sign_define(sign_name .. '_' .. severity, {
+                text = symbol,
+                texthl = 'DiagnosticSign' .. severity:sub(1, 1) .. severity:sub(2):lower(),
             })
         end
     end
 end
 
 function M.enable_git_status()
+    enabled = true
     vim.api.nvim_clear_autocmds({ group = git_signs_group })
+
+    local function on(events, callback)
+        vim.api.nvim_create_autocmd(events, {
+            group = git_signs_group,
+            callback = function(args) callback(args.buf) end,
+        })
+    end
 
     -- Clear on typing (Same effect as LSP)
     -- Makes it less distracting when typing
-    vim.api.nvim_create_autocmd('TextChangedI', {
-        group = git_signs_group,
-        callback = M.clear_git_signs,
-    })
+    on('TextChangedI', M.clear_git_signs)
 
-    -- Update on buffer enter, after writing, after leaving insert mode and after text changes in normal mode
-    vim.api.nvim_create_autocmd({ 'BufEnter', 'BufWritePost', 'InsertLeave', 'TextChanged' }, {
-        group = git_signs_group,
-        callback = M.update_git_signs,
-    })
+    -- The text changed, but git's version is the same
+    on({ 'InsertLeave', 'TextChanged' }, M.update_git_signs)
+
+    -- Git's version may have changed, so fetch it again
+    on({ 'BufEnter', 'BufWritePost', 'FocusGained' }, M.refresh_git_signs)
+
+    on('BufWipeout', diff.forget)
 
     -- Update when LSP updates (to get the correct combinations)
-    vim.api.nvim_create_autocmd('DiagnosticChanged', {
-        group = git_signs_group,
-        callback = function()
-            if vim.fn.mode() ~= 'i' then
-                M.update_git_signs()
-            end
-        end,
-    })
+    on('DiagnosticChanged', function(bufnr)
+        if vim.fn.mode() ~= 'i' then
+            M.update_git_signs(bufnr)
+        end
+    end)
 
-    M.update_git_signs()
+    M.refresh_git_signs()
 end
 
 function M.disable_git_status()
+    enabled = false
     vim.api.nvim_clear_autocmds({ group = git_signs_group })
-    M.clear_git_signs()
+    for _, bufnr in ipairs(vim.api.nvim_list_bufs()) do
+        M.clear_git_signs(bufnr)
+    end
 end
 
 function M.toggle_git_signs()
     if enabled then
         M.disable_git_status()
-        enabled = false
         print('Git status disabled')
     else
         M.enable_git_status()
-        enabled = true
         print('Git status enabled')
     end
 end

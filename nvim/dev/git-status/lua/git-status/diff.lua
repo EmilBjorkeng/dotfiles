@@ -1,11 +1,15 @@
-local ns_id = vim.api.nvim_create_namespace('Git-Phantom-Line')
-
 local M = {}
+
+-- Git's staged version of each file. false means git has no version of it.
+local bases = {}
+
+-- Hunks with more line pairs than this skip the similarity check
+local max_comparisons = 20000
 
 -- Calculate similarity between two strings (Between 0.0 and 1.0)
 local function calculate_similarity(str1, str2)
     if str1 == str2 then return 1.0 end
-    if str1 == '' or str2 == '' then return 0.0 end
+    if vim.trim(str1) == '' or vim.trim(str2) == '' then return 0.0 end
 
     -- Check if one starts or ends with the other
     -- Example just added a comment char to the front
@@ -77,8 +81,8 @@ local function calculate_similarity(str1, str2)
 
     -- Structure similarity
     local function structure_similarity(s1, s2)
-        local structure1 = s1:gsub('%w+', 'WORD'):gsub('%d+', 'NUM'):gsub('%s+', ' ')
-        local structure2 = s2:gsub('%w+', 'WORD'):gsub('%d+', 'NUM'):gsub('%s+', ' ')
+        local structure1 = s1:gsub('%w+', 'WORD'):gsub('%s+', ' ')
+        local structure2 = s2:gsub('%w+', 'WORD'):gsub('%s+', ' ')
 
         if structure1 == structure2 then return 0.5 end -- Boost for same structure
         return 0
@@ -102,7 +106,6 @@ local function classify_with_similarity(removed_lines, added_lines)
 
     -- Try to match each removed line with an added line
     for removed_index, removed in ipairs(removed_lines) do
-        local best_match = nil
         local best_similarity = 0
         local best_index = nil
 
@@ -111,33 +114,28 @@ local function classify_with_similarity(removed_lines, added_lines)
                 local similarity = calculate_similarity(removed, added)
                 if similarity > best_similarity then
                     best_similarity = similarity
-                    best_match = added
                     best_index = i
                 end
             end
         end
 
         -- If similarity is above threshold, it's a change
-        if best_similarity >= similarity_threshold then
-            -- print('Modified', best_match, best_index)
+        if best_index and best_similarity >= similarity_threshold then
             table.insert(lines_modified, best_index)
-            if best_index ~= nil then
-                used_added[best_index] = true
-            end
+            used_added[best_index] = true
         else
-            -- print('Removed', removed, removed_index)
             table.insert(lines_removed, removed_index)
         end
     end
 
     -- Add remaining additions
-    for i,_ in ipairs(added_lines) do
+    for i, _ in ipairs(added_lines) do
         if not used_added[i] then
-            -- print('Added', added, i)
             table.insert(lines_added, i)
         end
     end
 
+    -- Keep only the first line of each run of removed lines
     local filtered_removed = {}
     local i = 1
     while i <= #lines_removed do
@@ -155,21 +153,19 @@ local function classify_with_similarity(removed_lines, added_lines)
 end
 
 local function manage_segment(line_status, removed_lines, added_lines, new_start)
-    local modified_lines = {}
-    modified_lines, removed_lines, added_lines =
-        classify_with_similarity(removed_lines, added_lines)
+    local modified, removed, added = classify_with_similarity(removed_lines, added_lines)
 
-    for _,v in ipairs(modified_lines) do
+    for _, v in ipairs(modified) do
         line_status[v + new_start - 1] = 'modified'
     end
-    for _,v in ipairs(added_lines) do
+    for _, v in ipairs(added) do
         line_status[v + new_start - 1] = 'added'
     end
-    for _,v in ipairs(removed_lines) do
+    for _, v in ipairs(removed) do
         -- Counts the amount of added above the current remove
         -- To counteract the moving down this would do
         local count = 0
-        for _,added_v in ipairs(added_lines) do
+        for _, added_v in ipairs(added) do
             if added_v > v then
                 break
             end
@@ -178,78 +174,81 @@ local function manage_segment(line_status, removed_lines, added_lines, new_start
         local line_num = v + new_start - 1 - count
 
         local shared_sign = line_status[line_num]
-        if shared_sign == nil then shared_sign = ''
-        elseif shared_sign == 'deleted' then return         -- Edge case where there is a double deleted
-        elseif string.find(shared_sign, '_') then return    -- Edge case where there already is a shared sign there
-        else shared_sign = '_' .. shared_sign end
-
-        line_status[line_num] = 'deleted' .. shared_sign
+        if shared_sign == nil then
+            line_status[line_num] = 'deleted'
+        elseif shared_sign ~= 'deleted' and not shared_sign:find('_', 1, true) then
+            -- Leave lines alone that already have a deleted or shared sign
+            line_status[line_num] = 'deleted_' .. shared_sign
+        end
     end
 end
 
-function M.get_git_diff()
-    local filepath = vim.api.nvim_buf_get_name(0)
-    if filepath == '' then
-        return {}
-    end
+-- Fetch git's version of the file again
+function M.refresh_base(bufnr)
+    bases[bufnr] = false
+    if vim.bo[bufnr].buftype ~= '' then return end
 
-    -- Clear Phantom lines
-    vim.api.nvim_buf_clear_namespace(0, ns_id, 0, -1)
+    -- realpath follows symlinks, and is nil if the file is not on disk yet
+    local path = vim.uv.fs_realpath(vim.api.nvim_buf_get_name(bufnr))
+    if not path then return end
 
-    -- Get diff to see added/removed lines
-    local diff_cmd = 'git diff --unified=0 ' .. vim.fn.shellescape(filepath)
-    local diff_output = vim.fn.system(diff_cmd)
+    local result = vim.system(
+        { 'git', 'show', ':./' .. vim.fs.basename(path) },
+        { cwd = vim.fs.dirname(path), text = true }
+    ):wait()
+    if result.code ~= 0 then return end
 
-    if diff_output == '' then
-        return {}
-    end
+    local text = result.stdout or ''
+    if text ~= '' and text:sub(-1) ~= '\n' then text = text .. '\n' end
+    bases[bufnr] = { text = text, lines = vim.split(text, '\n', { plain = true }) }
+end
+
+function M.forget(bufnr)
+    bases[bufnr] = nil
+end
+
+-- Compare the buffer (including unsaved changes) with git's version
+function M.get_git_diff(bufnr)
+    if bases[bufnr] == nil then M.refresh_base(bufnr) end
+    local base = bases[bufnr]
+    if not base then return {} end
+
+    local lines = vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)
+    local current = table.concat(lines, '\n') .. '\n'
+    if current == '\n' then current = '' end
+
+    local hunks = vim.text.diff(base.text, current, {
+        result_type = 'indices',
+        indent_heuristic = true,
+    })
 
     local line_status = {}
+    for _, hunk in ipairs(hunks) do
+        local old_start, old_count, new_start, new_count = unpack(hunk)
 
-    local old_start, old_count
-    local new_start, new_count
-
-    local removed_lines = {}
-    local added_lines = {}
-
-    -- Loop over all lines from diff_output
-    for line in diff_output:gmatch('[^\r\n]+') do
-
-        -- Skip over the three longs at the start
-        local first_three = line:sub(0,3)
-        if first_three == '---' or first_three == '+++' then
-            goto continue
-        end
-
-        -- Hunk header: @@ -old_start,old_count +new_start,new_count @@
-        local old_s, old_c, new_s, new_c = line:match('^@@ %-(%d+),?(%d*) %+(%d+),?(%d*) @@')
-        if old_s then
-            -- Manage last section
-            manage_segment(line_status, removed_lines, added_lines, new_start)
-
-            -- Start a new section
-            removed_lines = {}
-            added_lines = {}
-
-            old_start = tonumber(old_s)
-            old_count = tonumber(old_c) or 0
-            new_start = tonumber(new_s)
-            new_count = tonumber(new_c) or 0
-        else
-            -- Gather data for section
-            local first = line:sub(0,1)
-            if first == '-' then
-                table.insert(removed_lines, line:sub(2))
-            elseif first == '+' then
-                table.insert(added_lines, line:sub(2))
+        if old_count * new_count > max_comparisons then
+            -- Too big to compare every pair of lines without freezing
+            for i = 1, new_count do
+                line_status[new_start + i - 1] = i <= old_count and 'modified' or 'added'
             end
+        else
+            local removed = vim.list_slice(base.lines, old_start, old_start + old_count - 1)
+            local added = vim.list_slice(lines, new_start, new_start + new_count - 1)
+            manage_segment(line_status, removed, added, new_start)
         end
-        ::continue::
     end
-    -- For the last segment
-    manage_segment(line_status, removed_lines, added_lines, new_start)
 
-    return line_status
+    -- Deletions at the top or bottom can land outside the file
+    local result = {}
+    for line, status in pairs(line_status) do
+        local target = math.max(1, math.min(line, #lines))
+        if target == line then
+            result[line] = status
+        else
+            result[target] = result[target] or status
+        end
+    end
+    return result
 end
 
 return M
