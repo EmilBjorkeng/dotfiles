@@ -1,20 +1,20 @@
 local M = {}
 
 function M.setup()
-    local ts = require("nvim-treesitter")
-
-    local parsers = {
+    require("nvim-treesitter").install({
         "bash", "c", "cpp", "css", "diff",
-        "html", "javascript", "jsdoc", "json",
+        "glsl", "html", "javascript", "jsdoc", "json",
         "lua", "luadoc", "markdown", "markdown_inline",
-        "python", "query", "regex", "toml",
-        "tsx", "typescript", "vim", "vimdoc",
-        "yaml", "rust",
-    }
+        "python", "query", "regex", "rust", "toml",
+        "tsx", "typescript", "vim", "vimdoc", "yaml",
+    })
 
-    for _, parser in ipairs(parsers) do
-        ts.install(parser)
-    end
+    vim.api.nvim_create_autocmd("FileType", {
+        group = vim.api.nvim_create_augroup("UserTreesitter", { clear = true }),
+        callback = function(args)
+            pcall(vim.treesitter.start, args.buf)
+        end,
+    })
 
     vim.opt.foldmethod = "expr"
     vim.opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
