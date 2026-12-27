@@ -2,17 +2,6 @@ local dev_path = vim.fn.stdpath('config') .. '/dev/'
 
 return {
     {
-        dir = dev_path .. 'hexcolor',
-        name = 'hexcolor',
-        event = { 'BufReadPost', 'BufNewFile' },
-        opts = {
-            autoshow = true
-        },
-        config = function(_, opts)
-            require('hexcolor').setup(opts)
-        end,
-    },
-    {
         dir = dev_path .. 'git-status',
         name = 'git-status',
         event = 'BufReadPost',

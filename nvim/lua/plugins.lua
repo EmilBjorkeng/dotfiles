@@ -90,4 +90,22 @@ return {
             vim.g.matchup_matchparen_offscreen = { method = 'popup' }
         end,
     },
+    {
+        "catgoose/nvim-colorizer.lua",
+        event = "BufReadPre",
+        opts = {
+            filetypes = {
+                "*",
+                css = { parsers = { css = true } },
+                scss = { parsers = { css = true } },
+            },
+            options = {
+                parsers = {
+                    names = { enable = false },
+                    hex = { rrggbbaa = true },
+                    css_fn = true,
+                },
+            },
+        },
+    },
 }
