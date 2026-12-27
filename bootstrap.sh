@@ -180,6 +180,26 @@ install_arch_packages() {
     yay -S --needed "${packages[@]}"
 }
 
+# Make zsh the login shell
+set_login_shell() {
+    local user current_shell
+    user="$(id -un)"
+    current_shell="$(getent passwd "$user" | cut -d: -f7)"
+
+    if [[ "$current_shell" == */zsh ]]; then
+        echo -e "${COLOR}zsh${NC} is already the login shell"
+        return 0
+    fi
+
+    if [ ! -x /usr/bin/zsh ]; then
+        log_error "zsh is not installed"
+        return 1
+    fi
+
+    echo -e "\n==> Setting ${COLOR}zsh${NC} as the login shell..."
+    chsh -s /usr/bin/zsh
+}
+
 # Install oh-my-zsh
 install_oh_my_zsh() {
     if [ -d "$OMZ_DIR" ]; then
@@ -315,6 +335,7 @@ setup_distro() {
             fi
 
             install_arch_packages || log_warning "Package installation failed, continuing..."
+            set_login_shell || log_warning "Could not set zsh as the login shell, continuing..."
             mkdir -p "$HOME/Pictures/Screenshots"
 
             local configs=(
