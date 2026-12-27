@@ -24,28 +24,6 @@ return {
         end,
     },
     {
-        dir = dev_path .. 'hidden-tabs',
-        name = 'hidden-tabs',
-        event = { 'BufReadPost', 'BufNewFile' },
-        opts = {
-            autoshow = true
-        },
-        config = function(_, opts)
-            require('hidden-tabs').setup(opts)
-        end,
-    },
-    {
-        dir = dev_path .. 'trailing-spaces',
-        name = 'trailing-spaces',
-        event = { 'BufReadPost', 'BufNewFile' },
-        opts = {
-            autoshow = true
-        },
-        config = function(_, opts)
-            require('trailing-spaces').setup(opts)
-        end,
-    },
-    {
         dir = dev_path .. 'scout',
         name = 'scout',
         opts = {

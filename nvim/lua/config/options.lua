@@ -1,44 +1,33 @@
-local set = vim.o
+vim.g.mapleader = " "
+vim.g.maplocalleader = "\\"
 
--- Leader keys
-vim.g.mapleader = ' '
-vim.g.maplocalleader = '\\'
+local opt = vim.opt
 
--- Statusline
-set.statusline = '%m%r %f %y %=Ln %l, Col %v   %P '
+-- UI
+opt.number = true
+opt.relativenumber = true
+opt.termguicolors = true
+opt.wrap = false
+opt.scrolloff = 8
+opt.sidescrolloff = 8
+opt.splitright = true
+opt.splitbelow = true
+opt.statusline = "%m%r %f %y %=Ln %l, Col %v   %P "
+opt.list = true
+opt.listchars = { tab = "> ", trail = "-", nbsp = "+" }
 
--- Text
-set.tabstop = 4
-set.shiftwidth = 4
-set.softtabstop = -1
-set.expandtab = true
-set.wrap = false
+-- Indentation
+opt.tabstop = 4
+opt.shiftwidth = 4
+opt.softtabstop = -1
+opt.expandtab = true
 
--- Number Column
-set.number = true
-set.relativenumber = true
+-- Search
+opt.ignorecase = true
+opt.smartcase = true
 
--- Window splitting
-set.splitright = true
-set.splitbelow = true
-
--- Searching
-set.ignorecase = true
-set.smartcase = true
-
--- Scrolling
-set.scrolloff = 8
-set.sidescrolloff = 8
-
--- Safety
-set.undofile = true
-set.confirm = true
-
--- Spelling
-set.spelllang = "en_gb"
-
--- Colours
-set.termguicolors = true
-
--- Updatetime
-vim.o.updatetime = 300
+-- Files and editing
+opt.undofile = true
+opt.confirm = true
+opt.updatetime = 300
+opt.spelllang = "en_gb"

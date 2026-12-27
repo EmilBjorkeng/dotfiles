@@ -79,25 +79,36 @@ vim.api.nvim_create_autocmd('CmdlineLeave', {
     end,
 })
 
--- Remove trailing blank lines at EOF
+local keep_trailing_spaces = { markdown = true, mail = true }
+
+-- Trim trailing spaces and blank lines at EOF
 vim.api.nvim_create_autocmd("BufWritePre", {
-    group = vim.api.nvim_create_augroup("TrimTrailingBlankLines", { clear = true }),
-    pattern = "*",
+    group = vim.api.nvim_create_augroup("TrimWhitespace", { clear = true }),
     callback = function(args)
         local buf = args.buf
-        if vim.bo[buf].binary then
+        local bo = vim.bo[buf]
+        -- Trailing spaces are part of the patch format in diffs
+        if bo.binary or not bo.modifiable or bo.filetype == "diff" then
             return
         end
 
-        local n = vim.api.nvim_buf_line_count(buf)
-        local last = n
-        -- Walk upwards past empty or whitespace-only lines
-        while last > 0 and vim.api.nvim_buf_get_lines(buf, last - 1, last, true)[1]:match("^%s*$") do
-            last = last - 1
+        local lines = vim.api.nvim_buf_get_lines(buf, 0, -1, true)
+
+        if not keep_trailing_spaces[bo.filetype] then
+            for i, line in ipairs(lines) do
+                local trimmed = line:gsub("[ \t]+$", "")
+                if #trimmed < #line then
+                    vim.api.nvim_buf_set_text(buf, i - 1, #trimmed, i - 1, #line, { "" })
+                end
+            end
         end
 
-        if last < n then
-            vim.api.nvim_buf_set_lines(buf, last, n, true, {})
+        local last = #lines
+        while last > 1 and lines[last]:match("^%s*$") do
+            last = last - 1
+        end
+        if last < #lines then
+            vim.api.nvim_buf_set_lines(buf, last, -1, true, {})
         end
     end,
 })
