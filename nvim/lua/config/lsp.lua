@@ -26,10 +26,10 @@ local overrides = {
                     defaultConfig = {
                         indent_style = "space",
                         indent_size  = "4",
-                        quote_style  = "single",
+                        quote_style  = "double",
                     },
                 },
-                hint = { arrayIndex = 'Disable' },
+                hint = { enable = true, arrayIndex = 'Disable' },
                 telemetry = { enable = false },
             },
         },
@@ -52,7 +52,6 @@ local overrides = {
         settings = {
             ["rust-analyzer"] = {
                 check = { command = "clippy" },
-                cargo = { features = "all" },
                 hover = {
                     show = {
                         fields = 20,
@@ -130,8 +129,6 @@ local function on_attach(args)
             vim.lsp.inlay_hint.enable(not enabled, { bufnr = bufnr })
         end, "Toggle inlay hints")
     end
-
-    vim.lsp.document_color.enable(false, { bufnr = bufnr })
 end
 
 local function enable_servers()
