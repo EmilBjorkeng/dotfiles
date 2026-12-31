@@ -10,11 +10,13 @@ opt.termguicolors = true
 opt.wrap = false
 opt.scrolloff = 8
 opt.sidescrolloff = 8
+opt.pumheight = 10
 opt.splitright = true
 opt.splitbelow = true
 opt.statusline = "%m%r %f %y %=Ln %l, Col %v   %P "
 opt.list = true
 opt.listchars = { tab = "> ", trail = "-", nbsp = "+" }
+vim.opt.cursorline = true
 
 -- Indentation
 opt.tabstop = 4
