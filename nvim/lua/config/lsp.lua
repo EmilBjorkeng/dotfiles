@@ -20,14 +20,6 @@ local overrides = {
                 workspace = {
                     checkThirdParty = false,
                 },
-                format = {
-                    enable = true,
-                    defaultConfig = {
-                        indent_style = "space",
-                        indent_size  = "4",
-                        quote_style  = "double",
-                    },
-                },
                 hint = { enable = true, arrayIndex = 'Disable' },
                 telemetry = { enable = false },
             },
@@ -83,14 +75,6 @@ local overrides = {
                 schema = {
                     enabled  = true,
                     catalogs = { "https://www.schemastore.org/api/json/catalog.json" },
-                },
-                formatter = {
-                    indentString       = "    ",
-                    alignEntries       = false,
-                    alignComments      = true,
-                    arrayTrailingComma = true,
-                    columnWidth        = 80,
-                    reorderKeys        = false,
                 },
             },
         },
@@ -192,12 +176,13 @@ function M.setup()
     end
 
     vim.diagnostic.config({
-        virtual_text  = true,
+        underline     = true,
+        virtual_text  = false,
         severity_sort = true,
         float = {
             source    = "if_many",
             border    = "rounded",
-            focusable = false,
+            focusable = true,
         },
         signs = {
             text = {
