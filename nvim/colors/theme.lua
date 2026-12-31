@@ -1,256 +1,207 @@
--- Clear existing highlights
+vim.o.background = 'dark'
 vim.cmd('highlight clear')
 if vim.fn.exists('syntax_on') == 1 then
     vim.cmd('syntax reset')
 end
+vim.g.colors_name = 'theme' -- Must match the filename: colors/theme.lua
 
--- Set colorscheme name and background
-vim.g.colors_name = 'theme'
-vim.o.background = 'dark'
-
--- Helper function to set highlights
 local function hi(group, opts)
     vim.api.nvim_set_hl(0, group, opts)
 end
 
-local colors = {
-    bg = '#0c0c0c',             -- Darkgrey for background
-    fg = '#d4d4d4',             -- Lightgrey for text
-    comment = '#3B8d68',        -- Green for comments
-    string = '#ce9178',         -- Orange for strings
-    number = '#99ba81',         -- Lightgreen for numbers
-    keyword = '#ab67b1',        -- Purple for keywords
-    func = '#f3dc77',           -- Yellow for functions
-    types = '#636fda',          -- Blue for types
-    parameter = '#82AFD2',      -- Lightblue for parameters
-    operator = '#A7ADE1',       -- Lightblue for operators
-    special = '#d16969',        -- Red-orange for special chars (\n)
-    delimiter = '#FFE15B',      -- Yellow for delimiters
-    linenumber = '#858585',     -- Grey for line numbers (:set number)
-    statusline = '#d4d4d4',     -- Lightgrey for the status line
-    inactive = '#858585',       -- Grey for inactive status line
-    highlight = '#ffff00',      -- Yellow for highlights
-    errorred = '#ff2222',       -- Red for errors
-    warningred = '#bd7979',     -- Muted red for warnings
-    hintblue = '#9acbec',       -- Blue for hints
-    subtlehl = '#191520',       -- Very dark violet for subtle highlights
-    class = '#4ec9b0',          -- Turquoise for classes
-    enum = '#3041D9',           -- Blue for enum members
+-- ===== Palette =====
+local c = {
+    -- Base
+    bg        = '#0c0c0c',
+    fg        = '#d4d4d4',
+    white     = '#ffffff',
+    black     = '#000000',
+    grey      = '#959595',  -- Noticeable against both fg and bg
+    muted     = '#858585',  -- Line numbers, inactive UI
+    darkgrey  = '#454545',  -- Subtle against bg
 
-    white = '#ffffff',          -- White - For pure white elements
-    black = '#000000',          -- Black - For pure black elements
-    grey = '#959595',           -- Grey - Noticeable against both fg and bg
-    darkgrey = '#454545',       -- Darkgrey - Subtle against bg
-    green = '#068515',          -- Green - Good things (Add)
-    red = '#d32d33',            -- Red - Bad, but not errorred bad (Delete)
-    greyblue = '#394b70',       -- Greyblue - Difftext
-    cyan = '#7498a9',           -- Cyan - Used for directories
-    violet = '#372e47',         -- Violet - Based on subtlehl, used for visual
+    -- Syntax
+    comment   = '#3B8d68',
+    string    = '#ce9178',
+    number    = '#99ba81',
+    keyword   = '#ab67b1',
+    func      = '#f3dc77',
+    types     = '#636fda',
+    class     = '#4ec9b0',
+    enum      = '#5468ff',
+    parameter = '#82AFD2',
+    operator  = '#A7ADE1',
+    special   = '#d16969',  -- special chars (\n)
+    delimiter = '#FFE15B',
+
+    -- Status
+    error     = '#ff2222',
+    warning   = '#E0C097',
+    hint      = '#9acbec',
+    green     = '#068515',  -- Good things (diff add)
+    red       = '#d32d33',  -- Bad, but not an error (diff delete)
+
+    -- UI
+    search    = '#ffff00',  -- Search matches and TODO
+    subtlehl  = '#191520',  -- Cursor line and popups
+    violet    = '#372e47',  -- Brighter subtlehl, selection and references
+    greyblue  = '#394b70',  -- Changed text in diffs
+    cyan      = '#7498a9',  -- Directories
 }
 
--- Base
-hi('Normal',      { fg = colors.fg, bg = colors.bg })
-hi('NormalFloat', { fg = colors.fg, bg = colors.bg })
+-- ===== Base =====
+hi('Normal',                { fg = c.fg, bg = c.bg })                   -- Normal text
+hi('NormalFloat',           { fg = c.fg, bg = c.bg })                   -- Text in floating windows
 
--- Syntax highlighting
-hi('Comment',      { fg = colors.comment, italic = true })  -- Comment (this)
-hi('Constant',     { fg = colors.types })                   -- NULL, EXIT_SUCCESS
-hi('String',       { fg = colors.string })                  -- "String"
-hi('Character',    { fg = colors.string })                  -- 'c', 'h'
-hi('Number',       { fg = colors.number })                  -- 1, 2, 3
-hi('Boolean',      { fg = colors.keyword })                 -- true, false
-hi('Float',        { fg = colors.number })                  -- 2.7, 5.6
+-- ===== Syntax =====
+hi('Comment',               { fg = c.comment, italic = true })          -- Comment (this)
+hi('Constant',              { fg = c.types })                           -- NULL, EXIT_SUCCESS
+hi('String',                { fg = c.string })                          -- "String"
+hi('Character',             { fg = c.string })                          -- 'c', 'h'
+hi('Number',                { fg = c.number })                          -- 1, 2, 3
+hi('Boolean',               { fg = c.keyword })                         -- true, false
+hi('Float',                 { fg = c.number })                          -- 2.7, 5.6
 
-hi('Identifier',   { fg = colors.types })                   -- this, let, </>
-hi('Function',     { fg = colors.func })                    -- Functions
+hi('Identifier',            { fg = c.types })                           -- this, let, </>
+hi('Function',              { fg = c.func })                            -- Functions
 
-hi('Statement',    { fg = colors.keyword })                 -- local, return, do
-hi('Conditional',  { fg = colors.keyword })                 -- if, else
-hi('Repeat',       { fg = colors.keyword })                 -- for, while
-hi('Label',        { fg = colors.func })                    -- ::label::, label:
-hi('Operator',     { fg = colors.operator })                -- +, -, =
-hi('Keyword',      { fg = colors.keyword })                 -- async, import
-hi('Exception',    { fg = colors.keyword })                 -- try, catch
+hi('Statement',             { fg = c.keyword })                         -- local, return, do
+hi('Conditional',           { fg = c.keyword })                         -- if, else
+hi('Repeat',                { fg = c.keyword })                         -- for, while
+hi('Label',                 { fg = c.func })                            -- ::label::, label:
+hi('Operator',              { fg = c.operator })                        -- +, -, =
+hi('Keyword',               { fg = c.keyword })                         -- async, import
+hi('Exception',             { fg = c.keyword })                         -- try, catch
 
-hi('PreProc',      { fg = colors.keyword })                 -- #ifdef, #endif
-hi('Include',      { fg = colors.keyword })                 -- #include
-hi('Define',       { fg = colors.keyword })                 -- Preprocessor #define
-hi('Macro',        { fg = colors.keyword })                 -- Same as Define
+hi('PreProc',               { fg = c.keyword })                         -- #ifdef, #endif
+hi('Include',               { fg = c.keyword })                         -- #include
+hi('Define',                { fg = c.keyword })                         -- #define
+hi('Macro',                 { fg = c.keyword })                         -- Same as Define
 
-hi('Type',         { fg = colors.types })                   -- int, float, char
-hi('StorageClass', { fg = colors.types })                   -- static, register
-hi('Structure',    { fg = colors.keyword })                 -- struct, union, enum
-hi('Typedef',      { fg = colors.types })                   -- typedef
+hi('Type',                  { fg = c.types })                           -- int, float, char
+hi('StorageClass',          { fg = c.types })                           -- static, register
+hi('Structure',             { fg = c.keyword })                         -- struct, union, enum
+hi('Typedef',               { fg = c.types })                           -- typedef
 
-hi('Special',        { fg = colors.special })               -- ${var}
-hi('SpecialChar',    { fg = colors.special })               -- \n, \t
-hi('Tag',            { fg = colors.types })
-hi('Delimiter',      { fg = colors.delimiter })             -- () {}
-hi('SpecialComment', { fg = colors.comment })
-hi('Debug',          { fg = colors.fg })
+hi('Special',               { fg = c.special })                         -- ${var}
+hi('SpecialChar',           { fg = c.special })                         -- \n, \t
+hi('Tag',                   { fg = c.types })                           -- Tags
+hi('Delimiter',             { fg = c.delimiter })                       -- () {}
+hi('SpecialComment',        { fg = c.comment })                         -- Special things in comments
+hi('Debug',                 { fg = c.fg })                              -- Debugging statements
+hi('Todo',                  { fg = c.bg, bg = c.search, bold = true })  -- TODO, FIXME
 
--- UI Elements
-hi('LineNr',       { fg = colors.linenumber })                                      -- Line number (:set number)
-hi('CursorLineNr', { fg = colors.white, bold = true })                              -- Line number where the cursor is
-hi('SignColumn',   { fg = colors.fg, bg = colors.bg })                              -- Column next to the line number
-hi('StatusLine',   { fg = colors.black, bg = colors.statusline, bold = true })      -- Bar at the bottom of the UI
-hi('StatusLineNC', { fg = colors.black, bg = colors.inactive })                     -- Status line when another window is active
-hi('TabLine',      { fg = colors.inactive, bg = colors.bg })                        -- Top UI bar of inactive tabs (:set showtabline=2)
-hi('TabLineSel',   { fg = colors.white, bg = colors.bg, bold = true })              -- Top UI bar of active tabs
-hi('TabLineFill',  { fg = colors.fg, bg = colors.bg })                              -- The remaining space and background
-hi('VertSplit',    { fg = colors.darkgrey })                                        -- Vertical split separator
-hi('WinSeparator', { fg = colors.darkgrey })                                        -- Window separator (newer nvim)
+-- ===== Treesitter =====
+-- Groups not listed here use the Syntax colours (@string uses String, etc.)
+hi('@type.builtin',         { fg = c.types })                           -- Built-in types
+hi('@function.builtin',     { fg = c.func })                            -- Built-in functions (print)
+hi('@constant.builtin',     { fg = c.keyword })                         -- Built-in constants
+hi('@variable',             { fg = c.fg })                              -- Regular variables
+hi('@variable.builtin',     { fg = c.keyword })                         -- self, this
+hi('@variable.parameter',   { fg = c.parameter })                       -- Function parameters
+hi('@constructor',          { fg = c.class })                           -- Constructor calls
+hi('@constructor.lua',      { fg = c.delimiter })                       -- {} tables in Lua
 
--- Cursor
-hi('Cursor',       { fg = colors.bg, bg = colors.fg })      -- Cursor in terminal mode
-hi('CursorIM',     { fg = colors.bg, bg = colors.fg })      -- Cursor in IME mode
-hi('TermCursor',   { fg = colors.bg, bg = colors.fg })      -- Terminal cursor
-hi('TermCursorNC', { fg = colors.bg, bg = colors.grey })    -- Terminal cursor (non-focused)
+-- ===== LSP semantic tokens =====
+-- Groups not listed here use the Treesitter colours
+for _, kind in ipairs({
+    'class', 'enum', 'interface', 'struct', 'type', 'typeParameter', 'namespace',
+}) do
+    hi('@lsp.type.' .. kind, { fg = c.class })
+end
 
--- Visual and selection
-hi('Visual',       { bg = colors.violet })                          -- Visual selection
-hi('VisualNOS',    { bg = colors.violet })                          -- Visual selection (not owning selection)
-hi('Search',       { fg = colors.black, bg = colors.highlight })    -- Search highlight (/search)
-hi('IncSearch',    { fg = colors.black, bg = colors.highlight })    -- Search highlight (while typing)
-hi('CurSearch',    { fg = colors.black, bg = colors.highlight })    -- Current search result
-hi('Substitute',   { fg = colors.black, bg = colors.highlight })    -- :substitute replacement text
-hi('CursorLine',   { bg = colors.subtlehl })                        -- Line of the cursor (:set cursorline)
-hi('CursorColumn', { bg = colors.subtlehl })                        -- Column of the cursor (:set cursorcolumn)
-hi('ColorColumn',  { bg = colors.subtlehl })                        -- Column marker (:set colorcolumn)
-hi('QuickFixLine', { bg = colors.subtlehl })                        -- Current line in quickfix window
+hi('@lsp.type.property',    { fg = c.fg })                              -- object.property, struct fields
+hi('@lsp.type.enumMember',  { fg = c.enum })                            -- Enum.Value
+hi('@lsp.type.decorator',   { fg = c.grey })                            -- @decorator
+hi('@lsp.type.event',       { fg = c.special })                         -- UI events or similar
 
--- Popup menu
-hi('Pmenu',      { fg = colors.fg, bg = colors.subtlehl })  -- Any popup menus
-hi('PmenuSel',   { fg = colors.fg, bg = colors.darkgrey })  -- The selected element in the popup
-hi('PmenuSbar',  { bg = colors.darkgrey })                  -- The scroll bar background for the popup
-hi('PmenuThumb', { bg = colors.white })                     -- The scroll bar for the popup
+-- ===== Diagnostics =====
+-- Virtual text and signs use the Diagnostic<Name> colours by default
+for name, color in pairs({
+    Error = c.error,
+    Warn  = c.warning,
+    Info  = c.types,
+    Hint  = c.hint,
+}) do
+    hi('Diagnostic' .. name, { fg = color })
+    hi('DiagnosticUnderline' .. name, { sp = color, undercurl = true })
+end
 
--- Messages
-hi('ErrorMsg',   { fg = colors.fg, bg = colors.errorred })  -- Error message
-hi('WarningMsg', { fg = colors.warningred })                -- Warning message
-hi('MoreMsg',    { fg = colors.types, bold = true })        -- Normal messages (:echo)
-hi('ModeMsg',    { fg = colors.fg, bold = true })           -- Mode text: -- INSERT --
+-- ===== LSP UI =====
+hi('LspInlayHint',          { fg = c.grey, italic = true })             -- Small inline type/name hints
+hi('LspReferenceText',      { bg = c.violet })                          -- Reference to symbol (default)
+hi('LspReferenceRead',      { bg = c.violet })                          -- Read reference
+hi('LspReferenceWrite',     { bg = c.violet })                          -- Write reference
+hi('LspCodeLens',           { fg = c.comment, italic = true })          -- Virtual text above functions
+hi('LspCodeLensSeparator',  { fg = c.darkgrey })                        -- Separator between CodeLens items
+hi('LspSignatureActiveParameter', { fg = c.search, bold = true })       -- Current param in call
 
--- Diff (Vimdiff: nvim -d file1 file2)
-hi('DiffAdd',    { fg = colors.green })                     -- Lines that are added
-hi('DiffChange', { fg = colors.grey })                      -- Lines that are changed
-hi('DiffDelete', { fg = colors.red })                       -- Lines that are removed (dashed line)
-hi('DiffText',   { bg = colors.greyblue })                  -- Changed text inside a changed line
+-- ===== Editor UI =====
+hi('LineNr',                { fg = c.muted })                           -- Line numbers (:set number)
+hi('CursorLineNr',          { fg = c.white, bold = true })              -- Line number at the cursor
+hi('SignColumn',            { fg = c.fg, bg = c.bg })                   -- Column next to the line number
+hi('StatusLine',            { fg = c.black, bg = c.fg, bold = true })   -- Bar at the bottom
+hi('StatusLineNC',          { fg = c.black, bg = c.muted })             -- Status line of inactive windows
+hi('TabLine',               { fg = c.muted, bg = c.bg })                -- Inactive tabs (:set showtabline=2)
+hi('TabLineSel',            { fg = c.white, bold = true })              -- Active tab
+hi('TabLineFill',           { fg = c.fg, bg = c.bg })                   -- Rest of the tab line
+hi('WinSeparator',          { fg = c.darkgrey })                        -- Line between windows
 
--- Folding
-hi('Folded',     { fg = colors.fg, bg = colors.darkgrey })  -- +-- Folded line
-hi('FoldColumn', { fg = colors.grey, bg = colors.bg })      -- + Column of the fold
+hi('Cursor',                { fg = c.bg, bg = c.fg })                   -- Character under the cursor
+hi('CursorIM',              { fg = c.bg, bg = c.fg })                   -- Cursor in IME mode
+hi('TermCursor',            { fg = c.bg, bg = c.fg })                   -- Cursor in :terminal
+hi('CursorLine',            { bg = c.subtlehl })                        -- Cursor line (:set cursorline)
+hi('CursorColumn',          { bg = c.subtlehl })                        -- Cursor column (:set cursorcolumn)
+hi('ColorColumn',           { bg = c.subtlehl })                        -- Column marker (:set colorcolumn)
+hi('QuickFixLine',          { bg = c.subtlehl })                        -- Current line in quickfix window
 
--- Spelling (:set spell)
-hi('SpellBad',   { undercurl = true, sp = colors.errorred })    -- Words spelt wrong
-hi('SpellCap',   { undercurl = true, sp = colors.types })       -- Words in all caps
-hi('SpellLocal', { undercurl = true, sp = colors.keyword })     -- Local spelling color/colour
-hi('SpellRare',  { undercurl = true, sp = colors.number })      -- Rare spellings (antidisestablishmentarianism)
+hi('Visual',                { bg = c.violet })                          -- Visual selection
+hi('VisualNOS',             { bg = c.violet })                          -- Selection not owned by nvim
+hi('MatchParen',            { bg = c.violet, bold = true })             -- The matching {} under the cursor
+hi('Search',                { fg = c.black, bg = c.search })            -- Search matches (/search)
+hi('IncSearch',             { fg = c.black, bg = c.search })            -- Match while typing
+hi('CurSearch',             { fg = c.black, bg = c.search })            -- Match under the cursor
+hi('Substitute',            { fg = c.black, bg = c.search })            -- :substitute replacement text
 
--- Floating windows
-hi('FloatBorder', { fg = colors.grey, bg = colors.bg })     -- Floating window border
-hi('FloatTitle',  { fg = colors.func, bg = colors.bg })     -- Floating window title
+-- ===== Popups and floats =====
+hi('Pmenu',                 { fg = c.fg, bg = c.subtlehl })             -- Popup menu
+hi('PmenuSel',              { fg = c.fg, bg = c.darkgrey })             -- Selected item
+hi('PmenuSbar',             { bg = c.darkgrey })                        -- Scroll bar background
+hi('PmenuThumb',            { bg = c.white })                           -- Scroll bar handle
+hi('FloatBorder',           { fg = c.grey, bg = c.bg })                 -- Floating window border
+hi('FloatTitle',            { fg = c.func, bg = c.bg })                 -- Floating window title
 
--- Misc
-hi('Directory',   { fg = colors.cyan })                                         -- Directory color (:Ex)
-hi('Title',       { fg = colors.grey, bold = true })                            -- Titles (Top of :help)
-hi('NonText',     { fg = colors.darkgrey })                                     -- Placeholder symbols (~ at end of file)
-hi('EndOfBuffer', { fg = colors.darkgrey })                                     -- ~ lines at end of buffer
-hi('SpecialKey',  { fg = colors.darkgrey })                                     -- Special character (trailing spaces with :set list)
-hi('Whitespace',  { fg = colors.darkgrey })                                     -- Whitespace characters (:set list)
-hi('MatchParen',  { bg = colors.violet, bold = true })                          -- The matching {} when you hover over one
-hi('Conceal',     { fg = colors.grey })                                         -- Concealed text
-hi('Todo',        { fg = colors.bg, bg = colors.highlight, bold = true })       -- TODO, FIXME
+-- ===== Messages =====
+hi('ErrorMsg',              { fg = c.fg, bg = c.error })                -- Error message
+hi('WarningMsg',            { fg = c.warning })                         -- Warning message
+hi('MoreMsg',               { fg = c.types, bold = true })              -- The "-- More --" prompt
+hi('ModeMsg',               { fg = c.fg, bold = true })                 -- Mode text: -- INSERT --
 
--- LSP (Semantic tokens)
-hi('@lsp.type.class',         { fg = colors.class })        -- class Foo
-hi('@lsp.type.enum',          { fg = colors.class })        -- enum Foo
-hi('@lsp.type.interface',     { fg = colors.class })        -- interface Foo
-hi('@lsp.type.struct',        { fg = colors.class })        -- struct Foo
-hi('@lsp.type.type',          { fg = colors.class })        -- Generic or typedef-like constructs
-hi('@lsp.type.typeParameter', { fg = colors.class })        -- <T>, <U> in templates
-hi('@lsp.type.namespace',     { fg = colors.class })        -- namespace MyApp
+-- ===== Diff (nvim -d file1 file2) =====
+hi('DiffAdd',               { fg = c.green })                           -- Added lines
+hi('DiffChange',            { fg = c.grey })                            -- Changed lines
+hi('DiffDelete',            { fg = c.red })                             -- Removed lines (dashed line)
+hi('DiffText',              { bg = c.greyblue })                        -- Changed text in a changed line
 
-hi('@lsp.type.function',      { fg = colors.func })         -- function foo()
-hi('@lsp.type.method',        { fg = colors.func })         -- class method foo()
+-- ===== Spelling (:set spell) =====
+hi('SpellBad',              { sp = c.error, undercurl = true })         -- Words spelt wrong
+hi('SpellCap',              { sp = c.types, undercurl = true })         -- Should start with a capital
+hi('SpellLocal',            { sp = c.keyword, undercurl = true })       -- Other region (color/colour)
+hi('SpellRare',             { sp = c.number, undercurl = true })        -- Rare words
 
-hi('@lsp.type.variable',      { fg = colors.fg })           -- let x = ...
-hi('@lsp.type.property',      { fg = colors.fg })           -- object.property, struct fields
-hi('@lsp.type.parameter',     { fg = colors.parameter })    -- function(param)
+-- ===== Misc =====
+hi('Folded',                { fg = c.fg, bg = c.darkgrey })             -- +-- Folded line
+hi('FoldColumn',            { fg = c.grey, bg = c.bg })                 -- + Column of the fold
+hi('Directory',             { fg = c.cyan })                            -- Directories (:Ex)
+hi('Title',                 { fg = c.grey, bold = true })               -- Titles (top of :help)
+hi('NonText',               { fg = c.darkgrey })                        -- Placeholder symbols
+hi('EndOfBuffer',           { fg = c.darkgrey })                        -- ~ lines at end of buffer
+hi('SpecialKey',            { fg = c.darkgrey })                        -- Unprintable characters
+hi('Whitespace',            { fg = c.darkgrey })                        -- Whitespace (:set list)
+hi('Conceal',               { fg = c.grey })                            -- Concealed text
 
-hi('@lsp.type.keyword',       { fg = colors.keyword })      -- if, else, for, etc.
-hi('@lsp.type.operator',      { fg = colors.operator })     -- +, -, *, /
-hi('@lsp.type.comment',       { fg = colors.comment })      -- Semantic comments, fallback
-
-hi('@lsp.type.enumMember',    { fg = colors.enum })         -- Enum.Value
-hi('@lsp.type.decorator',     { fg = colors.darkgrey })     -- @decorator
-hi('@lsp.type.event',         { fg = colors.special })      -- UI events or similar
-
--- LSP diagnostics
-hi('DiagnosticError', { fg = colors.errorred })             -- Error in code
-hi('DiagnosticWarn',  { fg = colors.warningred })           -- Warning in code
-hi('DiagnosticInfo',  { fg = colors.types })                -- Informational hint
-hi('DiagnosticHint',  { fg = colors.hintblue })             -- Hint or suggestion
-
--- LSP diagnostics virtual text (inline)
-hi('DiagnosticVirtualTextError', { fg = colors.errorred })  -- Inline error
-hi('DiagnosticVirtualTextWarn',  { fg = colors.warningred })-- Inline warning
-hi('DiagnosticVirtualTextInfo',  { fg = colors.types })     -- Inline info
-hi('DiagnosticVirtualTextHint',  { fg = colors.hintblue })  -- Inline hint
-
--- LSP diagnostics underlines
-hi('DiagnosticUnderlineError', { undercurl = true, sp = colors.errorred })      -- Error underline
-hi('DiagnosticUnderlineWarn',  { undercurl = true, sp = colors.warningred })    -- Warning underline
-hi('DiagnosticUnderlineInfo',  { undercurl = true, sp = colors.types })         -- Info underline
-hi('DiagnosticUnderlineHint',  { undercurl = true, sp = colors.hintblue })      -- Hint underline
-
--- LSP diagnostics sign column
-hi('DiagnosticSignError', { fg = colors.errorred })         -- Sign: error
-hi('DiagnosticSignWarn',  { fg = colors.warningred })       -- Sign: warning
-hi('DiagnosticSignInfo',  { fg = colors.types })            -- Sign: info
-hi('DiagnosticSignHint',  { fg = colors.hintblue })         -- Sign: hint
-
--- LSP inlay hints
-hi('LspInlayHint', { fg = colors.grey, bg = colors.bg, italic = true })        -- Small inline type/name hints
-
--- LSP references
-hi('LspReferenceText',  { bg = colors.subtlehl })           -- Reference to symbol (default)
-hi('LspReferenceRead',  { bg = colors.subtlehl })           -- Read reference
-hi('LspReferenceWrite', { bg = colors.subtlehl })           -- Write reference
-
--- LSP CodeLens
-hi('LspCodeLens',          { fg = colors.comment, italic = true })              -- Dimmed virtual text above functions
-hi('LspCodeLensSeparator', { fg = colors.darkgrey })                            -- Separator between CodeLens items
-
--- LSP signature help
-hi('LspSignatureActiveParameter', { fg = colors.highlight, bold = true })       -- Current param in call
-
--- Treesitter
-hi('@type',                  { fg = colors.types })                             -- int, float, char
-hi('@type.builtin',          { fg = colors.types })                             -- Built-in types
-hi('@function',              { fg = colors.func })                              -- Function definitions
-hi('@function.builtin',      { fg = colors.func })                              -- Built-in functions (print)
-hi('@function.call',         { fg = colors.func })                              -- Function calls
-hi('@keyword',               { fg = colors.keyword })                           -- General keywords
-hi('@keyword.return',        { fg = colors.keyword })                           -- return
-hi('@keyword.function',      { fg = colors.keyword })                           -- function keyword
-hi('@string',                { fg = colors.string })                            -- "strings"
-hi('@number',                { fg = colors.number })                            -- 1, 2, 3
-hi('@boolean',               { fg = colors.keyword })                           -- true, false
-hi('@comment',               { fg = colors.comment, italic = true })            -- Comments
-hi('@variable',              { fg = colors.fg })                                -- Regular variables
-hi('@variable.builtin',      { fg = colors.keyword })                           -- self, this
-hi('@constant',              { fg = colors.types })                             -- NULL, EXIT_SUCCESS
-hi('@constant.builtin',      { fg = colors.keyword })                           -- Built-in constants
-hi('@parameter',             { fg = colors.parameter })                         -- Function parameters
-hi('@constructor',           { fg = colors.class })                             -- Constructor calls
-hi('@constructor.lua',       { fg = colors.delimiter })                         -- {} table constructors in Lua (override, not class colour)
-hi('@punctuation.bracket',   { fg = colors.delimiter })                         -- () [] {}
-hi('@punctuation.delimiter', { fg = colors.delimiter })                         -- , ; .
-hi('@operator',              { fg = colors.operator })                          -- + - = *
-
--- RainbowDelimiter
-hi('RainbowDelimiterYellow', { fg = colors.delimiter })
+-- ===== Plugin: rainbow-delimiters =====
+hi('RainbowDelimiterYellow', { fg = c.delimiter })
 hi('RainbowDelimiterViolet', { fg = '#DA70D6' })
 hi('RainbowDelimiterRed',    { fg = '#E06C75' })
 hi('RainbowDelimiterBlue',   { fg = '#61AFEF' })
