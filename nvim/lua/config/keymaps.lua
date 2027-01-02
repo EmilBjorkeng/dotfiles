@@ -39,6 +39,25 @@ map('n', '<C-Down>', '<cmd>resize -2<cr>', { desc = 'Shorter window' })
 map('n', '<C-Left>', '<cmd>vertical resize -2<cr>', { desc = 'Narrower window' })
 map('n', '<C-Right>', '<cmd>vertical resize +2<cr>', { desc = 'Wider window' })
 
+-- Tabs
+map('n', '<leader>tn', '<cmd>tab split<cr>', { desc = 'New tab with current file' })
+map('n', '<leader>tc', '<cmd>tabclose<cr>', { desc = 'Close tab' })
+map('n', '<S-l>', 'gt', { desc = 'Next tab' })
+map('n', '<S-h>', 'gT', { desc = 'Previous tab' })
+
+map('n', '<leader>tr', function()
+    vim.ui.input({ prompt = 'Tab name: ', default = vim.t.name }, function(name)
+        if name then
+            vim.t.name = name
+            vim.cmd.redrawtabline()
+        end
+    end)
+end, { desc = 'Rename tab' })
+
+for i = 1, 9 do
+    map('n', '<leader>' .. i, i .. 'gt', { desc = 'Go to tab ' .. i })
+end
+
 -- Searching
 map('n', '<Esc>', '<cmd>nohlsearch<cr><Esc>', { desc = 'Clear search highlight' })
 
