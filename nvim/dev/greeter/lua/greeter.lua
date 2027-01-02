@@ -9,7 +9,12 @@ local function is_empty_start()
 end
 
 M.setup = function()
-    vim.api.nvim_set_hl(0, 'AsciiColor', { fg = '#7498A9' })
+    local function set_highlight()
+        vim.api.nvim_set_hl(0, 'AsciiColor', { fg = '#7498A9' })
+    end
+
+    set_highlight()
+    vim.api.nvim_create_autocmd('ColorScheme', { callback = set_highlight })
 
     vim.api.nvim_create_autocmd('VimEnter', {
         callback = function()
