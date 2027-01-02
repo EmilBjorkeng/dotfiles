@@ -68,6 +68,13 @@ return {
         end,
     },
     {
+        "lewis6991/gitsigns.nvim",
+        event = { "BufReadPre", "BufNewFile" },
+        config = function()
+            require("config.gitsigns").setup()
+        end,
+    },
+    {
         'windwp/nvim-autopairs',
         event = 'InsertEnter',
         dependencies = { 'hrsh7th/nvim-cmp' },
