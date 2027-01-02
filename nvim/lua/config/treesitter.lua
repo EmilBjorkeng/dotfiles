@@ -5,7 +5,7 @@ function M.setup()
         "bash", "c", "cpp", "css", "diff",
         "glsl", "html", "javascript", "jsdoc", "json",
         "lua", "luadoc", "markdown", "markdown_inline",
-        "python", "query", "regex", "rust", "toml",
+        "python", "query", "regex", "ron", "rust", "toml",
         "tsx", "typescript", "vim", "vimdoc", "yaml",
     })
 
