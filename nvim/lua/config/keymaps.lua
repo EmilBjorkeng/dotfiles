@@ -25,6 +25,28 @@ map('n', '<leader>wo', '<cmd>only<cr>', { desc = 'Close other windows' })
 map('n', '<leader>w=', '<C-w>=', { desc = 'Equalise windows' })
 map('n', '<leader>wx', '<C-w>x', { desc = 'Swap with next window' })
 
+map('n', '<leader>wz', function()
+    local origin = vim.t.zoom_origin
+
+    if origin then
+        -- Zoomed: close this tab and return to the original split
+        local buf = vim.api.nvim_get_current_buf()
+        local view = vim.fn.winsaveview()
+        vim.cmd('tabclose')
+        if vim.api.nvim_win_is_valid(origin) then
+            vim.api.nvim_set_current_win(origin)
+            if vim.api.nvim_get_current_buf() == buf then
+                vim.fn.winrestview(view)
+            end
+        end
+    else
+        -- Not zoomed: open the current buffer in its own tab
+        origin = vim.api.nvim_get_current_win()
+        vim.cmd('tab split')
+        vim.t.zoom_origin = origin
+    end
+end, { desc = 'Toggle window zoom' })
+
 map('n', '<C-h>', '<C-w>h', { desc = 'Window left' })
 map('n', '<C-j>', '<C-w>j', { desc = 'Window down' })
 map('n', '<C-k>', '<C-w>k', { desc = 'Window up' })

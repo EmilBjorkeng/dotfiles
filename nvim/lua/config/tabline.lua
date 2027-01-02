@@ -24,8 +24,11 @@ function _G.my_tabline()
             end
         end
 
+        -- Mark tabs opened by the zoom toggle (<leader>wz)
+        local zoomed = vim.t[tab].zoom_origin and ' [Z]' or ''
+
         local hl = tab == current and '%#TabLineSel#' or '%#TabLine#'
-        out[#out + 1] = ('%s%%%dT  %d %s%s  '):format(hl, i, i, name, modified)
+        out[#out + 1] = ('%s%%%dT  %d %s%s%s  '):format(hl, i, i, name, zoomed, modified)
     end
 
     return table.concat(out) .. '%#TabLineFill#%T'
