@@ -8,18 +8,14 @@ map('x', '<C-x>', '"+d', { silent = true, desc = 'Cut to clipboard' })
 map('x', '<TAB>', '>gv', { silent = true, desc = 'Indent selection' })
 map('x', '<S-TAB>', '<gv', { silent = true, desc = 'Outdent selection' })
 
--- Navigation (Scout)
-map('n', '<leader>ff', '<cmd>Scout Files<cr>', { desc = 'Find file' })
-map('n', '<leader>fg', '<cmd>Scout Live_Grep<cr>', { desc = 'Find in files (grep)' })
-map('n', '<leader>fo', '<cmd>Scout Oldfiles<cr>', { desc = 'Find old files' })
-map('n', '<leader>fb', '<cmd>Scout Buffers<cr>', { desc = 'Find buffer' })
-
-map('n', '<leader><leader>', '<cmd>Scout Buffers<cr>', { desc = 'Switch buffer' })
-
--- Buffers
-map('n', '<leader>bd', function()
-    require('scout.utils').delete_buffer(vim.api.nvim_get_current_buf())
-end, { desc = 'Delete buffer, keep window' })
+-- Navigation (Telescope)
+map('n', '<leader>ff', '<cmd>Telescope find_files<cr>', { desc = 'Find file' })
+map('n', '<leader>fg', '<cmd>Telescope live_grep<cr>', { desc = 'Find in files (grep)' })
+map('n', '<leader>fo', '<cmd>Telescope oldfiles<cr>', { desc = 'Find old files' })
+map('n', '<leader>fb', '<cmd>Telescope buffers<cr>', { desc = 'Find buffer' })
+map('n', '<leader>fr', '<cmd>Telescope resume<cr>', { desc = 'Resume last search' })
+map('n', '<leader>fk', '<cmd>Telescope keymaps<cr>', { desc = 'Search keymaps' })
+map('n', '<leader><leader>', '<cmd>Telescope buffers<cr>', { desc = 'Switch buffer' })
 
 -- Windows
 map('n', '<leader>wv', '<cmd>vsplit<cr>', { desc = 'Split vertically' })

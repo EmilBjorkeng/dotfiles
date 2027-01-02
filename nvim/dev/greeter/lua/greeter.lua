@@ -22,15 +22,19 @@ M.setup = function()
                 return
             end
 
-            if argc == 1 and vim.fn.isdirectory(vim.fn.argv(0)) == 1 then
+            local dir = vim.fn.argv(0) --[[@as string]]
+            if argc == 1 and vim.fn.isdirectory(dir) == 1 then
                 local dir_buf = vim.api.nvim_get_current_buf()
-                vim.fn.chdir(vim.fn.argv(0))
+                vim.fn.chdir(dir)
                 vim.cmd('enew')
-                vim.cmd('Scout Files')
 
                 if vim.api.nvim_buf_is_valid(dir_buf) then
                     vim.api.nvim_buf_delete(dir_buf, { force = true })
                 end
+
+                vim.schedule(function()
+                    vim.cmd('Telescope find_files')
+                end)
             end
         end,
     })
